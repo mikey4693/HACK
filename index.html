@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEGIS-AI | Agentic Disaster Assessment &amp; Response Prototype</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <h1 class="brand-title">AEGIS-AI: Agentic Disaster Assessment &amp; Response System</h1>
+        <p class="brand-sub">PromptWars &times; TechSpark Prototype &bull; Multimodal UAV/Satellite Triage, Georeferencing &amp; Explainable Dispatch</p>
+      </div>
+      <nav class="header-actions" aria-label="Primary actions and exports">
+        <a class="btn btn-sm" href="tests.html">Run Automated Tests</a>
+        <button id="export-csv-btn" class="btn btn-sm" type="button">Export CSV</button>
+        <button id="export-geojson-btn" class="btn btn-sm" type="button">Export GeoJSON</button>
+        <button id="export-png-btn" class="btn btn-sm" type="button">Save Annotated PNG</button>
+      </nav>
+    </div>
+
+    <div class="sim-banner" role="note">
+      <strong>Simulation &amp; Accuracy Notice:</strong>
+      <span>
+        Detections, SAR/pre-event visuals, and sample scenarios in this browser prototype are
+        <strong>simulated demo outputs</strong> (no live deep-learning model runs in-browser).
+        Georeferencing math, Dijkstra accessible routing, and CSV/GeoJSON exports run live in code;
+        custom uploads without verified GNSS/camera calibration are labelled as unverified estimates.
+      </span>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- Step 1: Data Intake & Scenario Selection -->
+    <section class="card" aria-labelledby="intake-heading">
+      <div class="card-header">
+        <h2 id="intake-heading" class="card-title">1. Multimodal Data Intake &amp; Validation</h2>
+        <span class="badge badge-info">Client-Side Validated</span>
+      </div>
+
+      <div class="controls-grid">
+        <div class="field">
+          <label for="scenario-select">Built-in Disaster Demo Scenario</label>
+          <select id="scenario-select">
+            <option value="flood_chennai">Urban Flood &amp; Stranded Commuters (Flood)</option>
+            <option value="cyclone_coast">Cyclone Windfall &amp; Power Corridor (Cyclone)</option>
+            <option value="quake_urban">Seismic Structural Triage (Earthquake)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="media-upload">Upload UAV/Satellite Image or Video (PNG, JPG, WebP, MP4, WebM, MOV &bull; Max 50 MB)</label>
+          <input id="media-upload" type="file" accept=".png,.jpg,.jpeg,.webp,.mp4,.webm,.mov,image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime">
+        </div>
+
+        <div class="btn-group">
+          <button id="reset-demo-btn" class="btn" type="button">Reset to Demo Scene</button>
+          <button id="run-pipeline-btn" class="btn btn-primary" type="button">Re-Run 5-Agent Pipeline</button>
+        </div>
+      </div>
+
+      <div id="status-banner" class="status-box" role="status" aria-live="polite">
+        Loaded simulated disaster scenario. Ready to inspect detections, georeferencing, and response plan.
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="kpi-strip" aria-label="Assessment summary metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Candidate Detections</div>
+        <div id="kpi-detections" class="kpi-value">0</div>
+        <div id="kpi-detections-sub" class="kpi-sub">Simulated demo labels</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Critical / Severe Items</div>
+        <div id="kpi-critical" class="kpi-value">0</div>
+        <div class="kpi-sub">Prioritized for life safety</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Georeferencing MPE</div>
+        <div id="kpi-mpe" class="kpi-value">--</div>
+        <div id="kpi-mpe-sub" class="kpi-sub">Target &le; 10.0 m</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Top Priority Zone</div>
+        <div id="kpi-top-zone" class="kpi-value">--</div>
+        <div id="kpi-top-score" class="kpi-sub">Urgency score / 100</div>
+      </div>
+    </section>
+
+    <!-- Step 2: Annotated Media + Tactical Map -->
+    <section class="dual-workspace" aria-label="Annotated UAV viewer and tactical map">
+      <article class="card" aria-labelledby="viewer-heading">
+        <div class="card-header">
+          <h2 id="viewer-heading" class="card-title">2. Annotated UAV / Satellite Feed</h2>
+          <div class="btn-group" role="group" aria-label="Imagery layer mode">
+            <button id="layer-post-btn" class="btn btn-sm" type="button" aria-pressed="true">Post-Event</button>
+            <button id="layer-pre-btn" class="btn btn-sm" type="button" aria-pressed="false">Pre-Event</button>
+            <button id="layer-sar-btn" class="btn btn-sm" type="button" aria-pressed="false">SAR (Simulated)</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="media-canvas" width="960" height="540" aria-label="Annotated disaster imagery canvas showing bounding boxes"></canvas>
+        </div>
+
+        <div class="media-toolbar">
+          <button id="play-toggle-btn" class="btn btn-sm" type="button">Play UAV Sweep</button>
+          <label for="timeline-scrubber" class="legend-item">Frame:</label>
+          <input id="timeline-scrubber" class="scrubber" type="range" min="0" max="100" value="0" aria-label="Timeline frame scrubber">
+          <label class="legend-item">
+            <input id="toggle-boxes-cb" type="checkbox" checked>
+            Show Bounding Boxes
+          </label>
+        </div>
+      </article>
+
+      <article class="card" aria-labelledby="map-heading">
+        <div class="card-header">
+          <h2 id="map-heading" class="card-title">3. Georeferenced Tactical Map &amp; Routes</h2>
+          <div class="btn-group" role="group" aria-label="Map zoom controls">
+            <button id="map-zoom-in" class="btn btn-sm" type="button" aria-label="Zoom in map">+</button>
+            <button id="map-zoom-out" class="btn btn-sm" type="button" aria-label="Zoom out map">&minus;</button>
+            <button id="map-reset" class="btn btn-sm" type="button">Reset</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="map-canvas" width="960" height="540" aria-label="Georeferenced tactical map showing roads, facilities, routes, and detections"></canvas>
+        </div>
+
+        <div class="map-legend">
+          <label class="legend-item">
+            <input id="map-sar-cb" type="checkbox">
+            SAR Water Overlay
+          </label>
+          <label class="legend-item">
+            <input id="map-routes-cb" type="checkbox" checked>
+            Accessible Routes
+          </label>
+          <span class="legend-item"><span class="swatch" style="background:#22c55e"></span>Priority Route</span>
+          <span class="legend-item"><span class="swatch" style="background:#ef4444"></span>Blocked/Flooded</span>
+          <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Hospital [H]</span>
+          <span class="legend-item"><span class="swatch" style="background:#3b82f6"></span>Rescue Hub [R]</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Step 3: UAV Telemetry & 10m Accuracy Evaluator -->
+    <section class="card" aria-labelledby="georef-heading">
+      <div class="card-header">
+        <h2 id="georef-heading" class="card-title">4. UAV GNSS, Camera Intrinsics &amp; 10 m Georeferencing Evaluator</h2>
+        <span id="accuracy-badge" class="badge badge-pass">Evaluating...</span>
+      </div>
+
+      <form id="telemetry-form" class="telemetry-grid" novalidate>
+        <div class="field">
+          <label for="tel-lat">UAV Latitude (&deg;)</label>
+          <input id="tel-lat" type="number" step="0.0001" required>
+        </div>
+        <div class="field">
+          <label for="tel-lon">UAV Longitude (&deg;)</label>
+          <input id="tel-lon" type="number" step="0.0001" required>
+        </div>
+        <div class="field">
+          <label for="tel-alt">Altitude AGL (m)</label>
+          <input id="tel-alt" type="number" step="1" min="5" max="5000" required>
+        </div>
+        <div class="field">
+          <label for="tel-pitch">Camera Pitch (&deg;, -90=Nadir)</label>
+          <input id="tel-pitch" type="number" step="1" min="-90" max="-10" required>
+        </div>
+        <div class="field">
+          <label for="tel-yaw">Camera Yaw (&deg; from N)</label>
+          <input id="tel-yaw" type="number" step="1" min="-360" max="360" required>
+        </div>
+        <div class="field">
+          <label for="tel-focal">Focal Length (mm)</label>
+          <input id="tel-focal" type="number" step="0.5" min="2" max="300" required>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button class="btn btn-primary" type="submit">Apply Telemetry</button>
+        </div>
+      </form>
+      <p id="telemetry-note" class="kpi-sub" style="margin-top:0.65rem;"></p>
+    </section>
+
+    <!-- Step 4: Multi-Agent AI Trace -->
+    <section class="card" aria-labelledby="agents-heading">
+      <div class="card-header">
+        <h2 id="agents-heading" class="card-title">5. Agentic AI Coordination Trace (5 Specialized Agents)</h2>
+        <span class="badge badge-info">Deterministic Simulation</span>
+      </div>
+      <div id="agents-grid" class="agents-grid"></div>
+    </section>
+
+    <!-- Step 5: Explainable Recommendations & Resource Allocation -->
+    <section class="card" aria-labelledby="recs-heading">
+      <div class="card-header">
+        <h2 id="recs-heading" class="card-title">6. Explainable Priority Ranking &amp; Resource Deployment</h2>
+        <div class="btn-group">
+          <label class="legend-item">Teams:
+            <input id="res-teams" type="number" min="0" max="20" value="3" style="width:62px">
+          </label>
+          <label class="legend-item">Boats:
+            <input id="res-boats" type="number" min="0" max="20" value="2" style="width:62px">
+          </label>
+          <label class="legend-item">Ambulances:
+            <input id="res-ambulances" type="number" min="0" max="20" value="2" style="width:62px">
+          </label>
+          <label class="legend-item">Clearing:
+            <input id="res-clearing" type="number" min="0" max="20" value="2" style="width:62px">
+          </label>
+        </div>
+      </div>
+      <div id="recommendations-grid" class="recs-grid"></div>
+    </section>
+
+    <!-- Step 6: Georeferenced Detections Table -->
+    <section class="card" aria-labelledby="table-heading">
+      <div class="card-header">
+        <h2 id="table-heading" class="card-title">7. Georeferenced Detection Records (Click a row to focus)</h2>
+        <div class="btn-group">
+          <label class="field" style="min-width:160px">
+            <span class="sr-only" style="position:absolute;left:-9999px;">Filter by class</span>
+            <select id="filter-class" aria-label="Filter detections by class">
+              <option value="all">All Classes</option>
+              <option value="Person">Person</option>
+              <option value="Vehicle">Vehicle</option>
+              <option value="Building">Building</option>
+              <option value="Flooded Area">Flooded Area</option>
+              <option value="Road Blockage">Road Blockage</option>
+            </select>
+          </label>
+          <input id="filter-search" type="search" placeholder="Search ID, zone, note..." aria-label="Search detection records" style="width:210px">
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Class</th>
+              <th>Severity</th>
+              <th>Conf.</th>
+              <th>Bounding Box [x, y, w, h]</th>
+              <th>Est. Lat, Lon</th>
+              <th>Timestamp</th>
+              <th>Mode</th>
+            </tr>
+          </thead>
+          <tbody id="detections-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ISRO & Edge Deployment Alignment -->
+    <section class="card" aria-labelledby="isro-heading">
+      <div class="card-header">
+        <h2 id="isro-heading" class="card-title">8. ISRO Space Data Integration &amp; Edge GPU Readiness</h2>
+        <span class="badge badge-info">Architecture Blueprint</span>
+      </div>
+      <div class="architecture-grid">
+        <div class="arch-box">
+          <h3>ISRO DMSP Multisource Fusion</h3>
+          <p>
+            Designed to ingest high-resolution optical imagery alongside <strong>SAR</strong> (all-weather,
+            cloud-penetrating flood masks) and <strong>Hyperspectral</strong> surface moisture/stress layers
+            for multi-temporal pre/post change detection.
+          </p>
+        </div>
+        <div class="arch-box">
+          <h3>Edge-Optimized Video Pipeline</h3>
+          <p>
+            In field deployment on embedded GPUs (e.g., Jetson Orin), quantized ONNX/TensorRT detectors
+            process key-frames onboard and stream lightweight <strong>GeoJSON/CSV telemetry</strong> over
+            low-bandwidth tactical links rather than raw HD video.
+          </p>
+        </div>
+        <div class="arch-box">
+          <h3>Verification &amp; Human-in-the-Loop</h3>
+          <p>
+            Every recommendation exposes its urgency score breakdown, detour path, and simulation/telemetry
+            provenance so emergency coordinators can audit decisions before dispatching teams.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    AEGIS-AI Prototype &bull; Zero External Runtime Dependencies &bull; Safe Client-Side Validation &bull;
+    <a href="tests.html" style="color:var(--accent)">Open Unit Test Suite</a>
+  </footer>
+
+  <script defer src="js/validation.js"></script>
+  <script defer src="js/georeferencing.js"></script>
+  <script defer src="js/routing.js"></script>
+  <script defer src="js/agents.js"></script>
+  <script defer src="js/exporters.js"></script>
+  <script defer src="js/samples.js"></script>
+  <script defer src="js/mediaViewer.js"></script>
+  <script defer src="js/mapView.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

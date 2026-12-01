@@ -1,0 +1,33 @@
+# AEGIS-AI: Agentic AI-Powered Disaster Assessment & Emergency Response Prototype
+
+Built for **PromptWars × TechSpark** (*Agentic AI-Powered Disaster Assessment and Emergency Response System*).
+
+## Honest Scope & Simulation Notice
+This browser prototype implements a complete end-to-end decision-support workflow with **zero external runtime dependencies** and **zero client-side secrets**:
+- **Simulated / Placeholder Vision Outputs:** Object detections (`Person`, `Vehicle`, `Building`, `Flooded Area`, `Road Blockage`), pre/post baseline views, and SAR overlays in the demo are **clearly labelled simulated outputs**. No live deep-learning neural network runs inside the browser.
+- **Live Mathematical & Algorithmic Logic:** Pinhole + orientation ground georeferencing, Haversine Mean Positional Error (MPE) evaluation against the **10 m target**, Dijkstra accessible-road routing avoiding flooded/blocked edges, deterministic 5-agent urgency scoring, and RFC-4180 CSV / RFC-7946 GeoJSON exports execute genuinely in code.
+- **Unverified Custom Uploads:** When you upload your own image or video, preview boxes are explicitly marked as simulated placeholders and coordinates are marked unverified unless external ground-truth telemetry is supplied.
+
+## Features Mapped to the Problem Statement
+1. **Multimodal Data Intake & Security Validation (`js/validation.js`):**
+   - Built-in Flood, Cyclone, and Earthquake demo scenarios plus image/video upload (`PNG`, `JPG`, `WebP`, `MP4`, `WebM`, `MOV`, max 50 MB).
+   - Validates extension, MIME type, binary magic-byte header, and sanitized filenames.
+2. **Annotated UAV / Satellite Viewer (`js/mediaViewer.js`):**
+   - Switches between Post-Event, Pre-Event Baseline, and Simulated SAR layers; supports UAV sweep playback, frame scrubbing, interactive bounding-box selection, and PNG snapshot export.
+3. **UAV Georeferencing & 10 m MPE Evaluator (`js/georeferencing.js`):**
+   - Projects bounding-box pixels onto WGS84 ground coordinates using UAV GNSS, pitch/yaw/roll, and camera intrinsics, then compares against ground-truth checkpoints against the `<= 10 m` target.
+4. **Spatial Reasoning & Tactical Map (`js/routing.js`, `js/mapView.js`):**
+   - Visualizes UAV footprint, clear/caution/blocked roads, hospitals/shelters/NDRF hubs, and computes shortest passable routes with Dijkstra's algorithm.
+5. **5-Agent Coordination & Explainable Recommendations (`js/agents.js`):**
+   - Runs Vision Intake, Georeferencing, Damage Analysis, Spatial Reasoning, and Response Prioritisation agents with interactive resource pool allocation.
+6. **CSV & GeoJSON Export (`js/exporters.js`):**
+   - Neutralizes spreadsheet formula injection (`=`, `+`, `-`, `@`) in CSV and outputs valid `FeatureCollection` GeoJSON (`[lon, lat]`).
+
+## How to Run
+Because the project uses standard HTML, CSS, and classic deferred JavaScript with zero build tools or CDN dependencies:
+1. **Quickest way:** Double-click `index.html` in Windows File Explorer to open it directly in Edge or Chrome.
+2. **Or via any local static server** (if you have Python/Node/VS Code Live Server) or **GitHub Pages**.
+
+## How to Run Automated Tests
+1. Double-click `tests.html` in Windows File Explorer (or open `tests.html` in your browser, or click **Run Automated Tests** in the app header).
+2. All unit tests in `tests/core.test.js` run automatically on page load and display pass/fail details for validation, georeferencing math, MPE evaluation, blocked-road routing, agent prioritization, and CSV/GeoJSON export security.

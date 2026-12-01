@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEGIS-AI | Automated Core Logic Test Suite</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <h1 class="brand-title">AEGIS-AI Automated Test Suite</h1>
+        <p class="brand-sub">Verifies upload security, pinhole georeferencing, 10 m MPE evaluation, Dijkstra routing, 5-agent scoring, and CSV/GeoJSON exports</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-sm" href="index.html">Back to Dashboard</a>
+        <button id="rerun-btn" class="btn btn-sm btn-primary" type="button">Re-Run All Tests</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div id="test-summary" class="status-box" role="status" aria-live="polite">Running tests...</div>
+      <div id="test-results" style="margin-top:1rem;display:grid;gap:0.5rem;"></div>
+    </section>
+  </main>
+
+  <script defer src="js/validation.js"></script>
+  <script defer src="js/georeferencing.js"></script>
+  <script defer src="js/routing.js"></script>
+  <script defer src="js/agents.js"></script>
+  <script defer src="js/exporters.js"></script>
+  <script defer src="js/samples.js"></script>
+  <script defer src="tests/core.test.js"></script>
+  <script>
+    function renderTests() {
+      const results = window.DisasterApp.runAllTests();
+      const passed = results.filter((r) => r.passed).length;
+      const failed = results.length - passed;
+
+      const summary = document.getElementById('test-summary');
+      summary.textContent = `${passed} / ${results.length} tests passed (${failed} failed)`;
+      summary.className = 'status-box ' + (failed === 0 ? 'success' : 'error');
+
+      const container = document.getElementById('test-results');
+      container.replaceChildren();
+
+      for (const r of results) {
+        const row = document.createElement('div');
+        row.className = 'agent-card';
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + (r.passed ? 'badge-pass' : 'badge-critical');
+        badge.textContent = r.passed ? 'PASS' : 'FAIL';
+
+        const title = document.createElement('strong');
+        title.textContent = ' ' + r.name;
+
+        row.append(badge, title);
+        if (r.error) {
+          const errP = document.createElement('p');
+          errP.textContent = r.error;
+          errP.style.color = '#fca5a5';
+          row.appendChild(errP);
+        }
+        container.appendChild(row);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('rerun-btn').addEventListener('click', renderTests);
+      renderTests();
+    });
+  </script>
+</body>
+</html>
