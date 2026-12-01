@@ -163,7 +163,7 @@
         ctx.fillRect(0, 0, w, h);
       }
 
-      if (this.showBoxes) {
+      if (this.showBoxes && (this.mediaKind !== 'synthetic' || this.layerMode !== 'pre')) {
         this._drawDetections();
       }
       this._drawHudBanner();
@@ -220,13 +220,31 @@
     _drawHudBanner() {
       const { canvas, ctx } = this;
       ctx.save();
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
-      ctx.fillRect(10, 10, 320, 26);
-      ctx.fillStyle = '#fde047';
+      const isUpload = this.mediaKind !== 'synthetic';
+      const bannerText = isUpload
+        ? `UPLOADED ${this.mediaKind.toUpperCase()} PREVIEW | LIVE DETECTION NOT IMPLEMENTED`
+        : this.layerMode === 'sar'
+          ? 'MODE: SIMULATED SAR | LAYER: SYNTHETIC'
+          : this.layerMode === 'pre'
+            ? 'MODE: PRE-EVENT BASELINE (NO HAZARD BOXES) | SYNTHETIC'
+            : 'MODE: SIMULATED DEMO DETECTIONS | LAYER: SYNTHETIC';
+
       ctx.font = '700 11px system-ui, -apple-system, sans-serif';
-      const modeName =
-        this.layerMode === 'sar' ? 'SIMULATED SAR' : this.layerMode === 'pre' ? 'PRE-EVENT BASELINE' : 'SIMULATED DEMO DETECTIONS';
-      ctx.fillText(`MODE: ${modeName} | LAYER: ${this.mediaKind.toUpperCase()}`, 18, 27);
+      const textW = ctx.measureText(bannerText).width;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.fillRect(10, 10, textW + 18, 26);
+      ctx.fillStyle = isUpload ? '#7dd3fc' : '#fde047';
+      ctx.fillText(bannerText, 19, 27);
+
+      if (isUpload && this.detections.length === 0) {
+        const msg = 'Live AI object detection is not implemented in this browser prototype.';
+        ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+        const mw = ctx.measureText(msg).width;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+        ctx.fillRect(10, 42, mw + 18, 24);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(msg, 19, 58);
+      }
 
       if (this.scenario && this.scenario.telemetry) {
         const t = this.scenario.telemetry;

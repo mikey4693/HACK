@@ -110,7 +110,7 @@
     // KPIs
     document.getElementById('kpi-detections').textContent = String(res.georeferencedDetections.length);
     document.getElementById('kpi-detections-sub').textContent = state.isCustomUpload
-      ? 'Simulated preview boxes on upload'
+      ? 'Live detection not implemented on uploads'
       : 'Simulated scenario detections';
 
     const criticalCount = res.georeferencedDetections.filter(
@@ -252,7 +252,11 @@
 
     if (filtered.length === 0) {
       const tr = el('tr');
-      const td = el('td', '', 'No detections match the current filter.');
+      const emptyMsg =
+        state.isCustomUpload && state.activeDetections.length === 0
+          ? 'Live object detection is not implemented for custom uploads. Reset to a built-in demo scenario to inspect simulated detection records.'
+          : 'No detections match the current filter.';
+      const td = el('td', '', emptyMsg);
       td.colSpan = 8;
       tr.appendChild(td);
       tbody.appendChild(tr);
@@ -331,19 +335,13 @@
       if (check.kind === 'image') {
         const img = new Image();
         img.onload = () => {
-          state.activeDetections = Samples.generateUploadedPreviewDetections(
-            960,
-            540,
-            check.sanitizedName,
-            false,
-            img,
-            state.scenario.zones
-          );
+          state.activeDetections = [];
+          state.selectedDetectionId = null;
           mediaViewer.useUploadedImage(img);
           document.getElementById('play-toggle-btn').textContent = 'Play UAV Sweep';
           runAssessmentPipeline();
           setStatus(
-            `Validated image "${check.sanitizedName}". Showing SIMULATED pixel-region heuristic previews (not real ML inference).`,
+            `Validated image "${check.sanitizedName}". Live object detection is not implemented in this browser prototype — displaying uploaded image without fabricated detections.`,
             'success'
           );
         };
@@ -358,18 +356,12 @@
         video.playsInline = true;
         video.loop = true;
         video.onloadeddata = () => {
-          state.activeDetections = Samples.generateUploadedPreviewDetections(
-            960,
-            540,
-            check.sanitizedName,
-            true,
-            video,
-            state.scenario.zones
-          );
+          state.activeDetections = [];
+          state.selectedDetectionId = null;
           mediaViewer.useUploadedVideo(video);
           runAssessmentPipeline();
           setStatus(
-            `Validated video "${check.sanitizedName}". Press Play to scrub/view SIMULATED pixel-region heuristic previews.`,
+            `Validated video "${check.sanitizedName}". Live object detection is not implemented in this browser prototype — press Play to preview your uploaded video without fabricated detections.`,
             'success'
           );
         };

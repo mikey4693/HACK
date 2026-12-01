@@ -181,13 +181,21 @@
       acc[d.objectClass] = (acc[d.objectClass] || 0) + 1;
       return acc;
     }, {});
+    const isCustomNoDetector = !isSimulatedMedia && detections.length === 0;
     agentTrace.push({
       id: 'vision-intake',
       name: '1. Vision & Multimodal Intake Agent',
       status: 'completed',
-      mode: isSimulatedMedia ? 'Simulated Sample Detections' : 'Heuristic Preview (Simulated)',
-      summary: `Processed "${mediaLabel || scenarioName}" with ${detections.length} candidate object detections across ${Object.keys(classCounts).length} classes.`,
-      details: Object.entries(classCounts).map(([k, v]) => `${k}: ${v}`)
+      mode: isSimulatedMedia ? 'Simulated Sample Detections' : 'Live Detection Not Implemented',
+      summary: isCustomNoDetector
+        ? `Validated uploaded media "${mediaLabel || scenarioName}". Live object detection is not implemented in this browser prototype; no fabricated bounding boxes were generated.`
+        : `Processed "${mediaLabel || scenarioName}" with ${detections.length} candidate object detections across ${Object.keys(classCounts).length} classes.`,
+      details: isCustomNoDetector
+        ? [
+            'Upload passed client-side type, size, and magic-byte validation',
+            'Select a built-in demo scenario to inspect simulated object detections'
+          ]
+        : Object.entries(classCounts).map(([k, v]) => `${k}: ${v}`)
     });
 
     // Agent 2: Georeferencing & Error Evaluation Agent
@@ -230,7 +238,9 @@
       summary:
         evalPairs.length > 0
           ? `Georeferenced ${georeferencedDetections.length} objects. Simulated Mean Positional Error: ${accuracyReport.meanErrorM} m (target <= ${accuracyReport.targetMetres} m: ${accuracyReport.withinTarget ? 'PASS' : 'NEEDS CALIBRATION'}).`
-          : `Projected ${georeferencedDetections.length} bounding boxes using entered UAV GNSS & camera intrinsics (no ground-truth checkpoints provided to verify accuracy).`,
+          : isCustomNoDetector
+            ? 'No image detections to georeference on custom upload (live object detection not implemented). UAV ground footprint is still projected from entered telemetry.'
+            : `Projected ${georeferencedDetections.length} bounding boxes using entered UAV GNSS & camera intrinsics (no ground-truth checkpoints provided to verify accuracy).`,
       details: accuracyReport.perPoint.map((p) => `${p.label}: ${p.errorM} m offset`)
     });
 
