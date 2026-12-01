@@ -76,6 +76,7 @@
     setStatus(`Loaded simulated scenario: ${state.scenario.name}`, 'success');
   }
 
+  // Release the previous preview URL before replacing media to avoid retaining large uploads.
   function cleanupObjectUrl() {
     if (state.objectUrl) {
       URL.revokeObjectURL(state.objectUrl);
@@ -234,6 +235,7 @@
     }
   }
 
+  // Rebuild from the current pipeline result so filters and keyboard selection stay in sync.
   function renderDetectionsTable() {
     const tbody = document.getElementById('detections-tbody');
     tbody.replaceChildren();
