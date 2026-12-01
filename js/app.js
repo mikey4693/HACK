@@ -62,6 +62,12 @@
     state.selectedDetectionId = null;
 
     populateTelemetryForm(state.scenario.telemetry);
+    const focusNote = document.getElementById('scenario-focus-note');
+    if (focusNote) {
+      focusNote.textContent =
+        state.scenario.demoAreaLabel ||
+        `Simulated Demo Scenario: ${state.scenario.name} (${state.scenario.subtitle})`;
+    }
     mediaViewer.useSyntheticMode();
     document.getElementById('play-toggle-btn').textContent = 'Play UAV Sweep';
     document.getElementById('timeline-scrubber').value = 0;
@@ -184,12 +190,15 @@
               ? 'badge-moderate'
               : 'badge-low';
       const badge = el('span', `badge ${sevClass}`, `${rec.urgency.level} (${rec.urgency.score}/100)`);
-      top.append(title, badge);
+      const simTag = el('span', 'badge badge-info', 'Simulated Plan');
+      const badgesWrap = el('div', 'btn-group');
+      badgesWrap.append(simTag, badge);
+      top.append(title, badgesWrap);
 
       const routeText =
         rec.routeInfo && rec.routeInfo.reachable
-          ? `Route from ${rec.routeInfo.facility.name}: ${rec.routeInfo.totalDistanceM} m (~${rec.routeInfo.etaMinutes} min ETA)`
-          : `All road links blocked — dispatch boat or aerial team from ${rec.routeInfo && rec.routeInfo.facility ? rec.routeInfo.facility.name : 'nearest hub'}`;
+          ? `Simulated Route from ${rec.routeInfo.facility.name}: ${rec.routeInfo.totalDistanceM} m (~${rec.routeInfo.etaMinutes} min ETA)`
+          : `All simulated road links blocked — dispatch boat or aerial team from ${rec.routeInfo && rec.routeInfo.facility ? rec.routeInfo.facility.name : 'nearest hub'}`;
       const routeP = el('p', '', routeText);
       routeP.style.fontSize = '0.84rem';
       routeP.style.margin = '0.5rem 0';
@@ -326,13 +335,15 @@
             960,
             540,
             check.sanitizedName,
-            false
+            false,
+            img,
+            state.scenario.zones
           );
           mediaViewer.useUploadedImage(img);
           document.getElementById('play-toggle-btn').textContent = 'Play UAV Sweep';
           runAssessmentPipeline();
           setStatus(
-            `Validated image "${check.sanitizedName}". Showing SIMULATED placeholder overlays (not real ML inference).`,
+            `Validated image "${check.sanitizedName}". Showing SIMULATED pixel-region heuristic previews (not real ML inference).`,
             'success'
           );
         };
@@ -351,12 +362,14 @@
             960,
             540,
             check.sanitizedName,
-            true
+            true,
+            video,
+            state.scenario.zones
           );
           mediaViewer.useUploadedVideo(video);
           runAssessmentPipeline();
           setStatus(
-            `Validated video "${check.sanitizedName}". Press Play to scrub/view SIMULATED placeholder detections.`,
+            `Validated video "${check.sanitizedName}". Press Play to scrub/view SIMULATED pixel-region heuristic previews.`,
             'success'
           );
         };

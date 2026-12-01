@@ -232,6 +232,47 @@
       assert(geojson.features[0].properties.simulated === true, 'Must explicitly mark simulated=true');
     });
 
+    // --- 6. Adaptive Upload Preview Tests ---
+    test('Samples: adaptive upload preview varies bounding boxes by image pixels and binds active zones', () => {
+      const makeTestCanvas = (leftEdge) => {
+        const c = document.createElement('canvas');
+        c.width = 160;
+        c.height = 90;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, 160, 90);
+        // Strong high-edge checkerboard block on either left or right
+        const bx = leftEdge ? 12 : 112;
+        for (let y = 12; y < 52; y += 4) {
+          for (let x = bx; x < bx + 36; x += 4) {
+            ctx.fillStyle = ((x + y) / 4) % 2 === 0 ? '#ffffff' : '#000000';
+            ctx.fillRect(x, y, 4, 4);
+          }
+        }
+        // Water region at bottom-right or bottom-left
+        ctx.fillStyle = '#0ea5e9';
+        ctx.fillRect(leftEdge ? 90 : 10, 56, 60, 28);
+        return c;
+      };
+
+      const canvasLeft = makeTestCanvas(true);
+      const canvasRight = makeTestCanvas(false);
+      const quakeZones = Samples.getScenario('quake_urban').zones;
+
+      const detLeft = Samples.generateUploadedPreviewDetections(960, 540, 'a.jpg', false, canvasLeft, quakeZones);
+      const detRight = Samples.generateUploadedPreviewDetections(960, 540, 'b.jpg', false, canvasRight, quakeZones);
+
+      assert(detLeft[0].zoneId === 'ZONE-QA', `Expected active zone ZONE-QA, got ${detLeft[0].zoneId}`);
+      assert(
+        detLeft[0].bbox.x !== detRight[0].bbox.x,
+        `Different images must produce distinct primary box X positions (${detLeft[0].bbox.x} vs ${detRight[0].bbox.x})`
+      );
+      assert(
+        detLeft[2].objectClass === 'Flooded Area',
+        `Water-dominant region should classify simulated region as Flooded Area, got ${detLeft[2].objectClass}`
+      );
+    });
+
     const results = [];
     for (const t of tests) {
       try {

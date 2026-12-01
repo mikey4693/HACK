@@ -31,9 +31,10 @@
   const SCENARIOS = {
     flood_chennai: {
       id: 'flood_chennai',
-      name: 'Urban Flood & Stranded Commuters (Coastal Basin Demo)',
+      name: 'Chennai Urban Flood Response — Adyar–Kotturpuram Corridor (Simulated Demo)',
       disasterType: 'flood',
-      subtitle: 'Simulated UAV Nadir Pass + Pre/Post Satellite + ISRO-style SAR Water Mask',
+      demoAreaLabel: 'Simulated Chennai Demo Area: Adyar Riverbank & Kotturpuram Corridor (~13.0108° N, 80.2362° E)',
+      subtitle: 'Simulated UAV Nadir Pass + Pre/Post Satellite + ISRO-style SAR Water Mask for Chennai Urban Flood Triage',
       telemetry: {
         lat: 13.0108,
         lon: 80.2362,
@@ -57,7 +58,7 @@
           drift: { dx: 6, dy: 3 },
           timestamp: '2026-12-01T08:12:04Z',
           zoneId: 'ZONE-A',
-          note: 'Simulated detection: person on submerged rooftop edge'
+          note: 'Simulated detection: stranded resident on Adyar riverbank rooftop edge'
         },
         {
           id: 'DET-F02',
@@ -68,7 +69,7 @@
           drift: { dx: 5, dy: 2 },
           timestamp: '2026-12-01T08:12:04Z',
           zoneId: 'ZONE-A',
-          note: 'Simulated detection: second person waving on rooftop'
+          note: 'Simulated detection: second resident signalling on flooded rooftop'
         },
         {
           id: 'DET-F03',
@@ -79,7 +80,7 @@
           drift: { dx: 2, dy: 1 },
           timestamp: '2026-12-01T08:12:05Z',
           zoneId: 'ZONE-A',
-          note: 'Simulated detection: ground floor inundated (~1.4 m flood line)'
+          note: 'Simulated detection: residential ground floor inundated (~1.4 m floodwater)'
         },
         {
           id: 'DET-F04',
@@ -90,7 +91,7 @@
           drift: { dx: -8, dy: 4 },
           timestamp: '2026-12-01T08:12:07Z',
           zoneId: 'ZONE-B',
-          note: 'Simulated detection: partially submerged passenger vehicle'
+          note: 'Simulated detection: partially submerged commuter vehicle at canal underpass'
         },
         {
           id: 'DET-F05',
@@ -101,7 +102,7 @@
           drift: { dx: 0, dy: 0 },
           timestamp: '2026-12-01T08:12:08Z',
           zoneId: 'ZONE-B',
-          note: 'Simulated detection: arterial junction waterlogged'
+          note: 'Simulated detection: Kotturpuram arterial junction waterlogged'
         },
         {
           id: 'DET-F06',
@@ -112,13 +113,13 @@
           drift: { dx: 3, dy: -2 },
           timestamp: '2026-12-01T08:12:10Z',
           zoneId: 'ZONE-C',
-          note: 'Simulated detection: fallen tree + debris blocking eastbound lane'
+          note: 'Simulated detection: fallen tree and storm debris blocking eastbound feeder lane'
         }
       ],
       zones: [
         {
           id: 'ZONE-A',
-          name: 'Riverbank Housing Cluster',
+          name: 'Adyar Riverbank Housing Cluster (Sim)',
           hazardType: 'flood',
           baseSeverity: 'critical',
           estimatedPopulation: 420,
@@ -127,7 +128,7 @@
         },
         {
           id: 'ZONE-B',
-          name: 'Canal Junction & Underpass',
+          name: 'Kotturpuram Canal Underpass (Sim)',
           hazardType: 'flood',
           baseSeverity: 'severe',
           estimatedPopulation: 260,
@@ -136,7 +137,7 @@
         },
         {
           id: 'ZONE-C',
-          name: 'Eastward Feeder Road',
+          name: 'Sardar Patel Feeder Road (Sim)',
           hazardType: 'debris',
           baseSeverity: 'moderate',
           estimatedPopulation: 140,
@@ -145,20 +146,20 @@
         }
       ],
       facilities: [
-        { id: 'FAC-1', type: 'hospital', name: 'District General Hospital', lat: 13.0094, lon: 80.2342 },
-        { id: 'FAC-2', type: 'shelter', name: 'Govt School Relief Shelter', lat: 13.0121, lon: 80.2345 },
-        { id: 'FAC-3', type: 'ndrf', name: 'NDRF Boat & Rescue Hub', lat: 13.0098, lon: 80.2378 }
+        { id: 'FAC-1', type: 'hospital', name: 'Kotturpuram Medical Post (Sim)', lat: 13.0094, lon: 80.2342 },
+        { id: 'FAC-2', type: 'shelter', name: 'Adyar School Relief Camp (Sim)', lat: 13.0121, lon: 80.2345 },
+        { id: 'FAC-3', type: 'ndrf', name: 'Chennai NDRF Boat Hub (Sim)', lat: 13.0098, lon: 80.2378 }
       ],
       roadNetwork: {
         nodes: [
-          { id: 'N1', label: 'Hospital Gate', lat: 13.0094, lon: 80.2342 },
-          { id: 'N2', label: 'West High Ground', lat: 13.0108, lon: 80.2343 },
-          { id: 'N3', label: 'School Shelter', lat: 13.0121, lon: 80.2345 },
-          { id: 'N4', label: 'North Bypass', lat: 13.0120, lon: 80.2358 },
-          { id: 'N5', label: 'Riverbank Dropoff', lat: 13.01105, lon: 80.23592 },
-          { id: 'N6', label: 'Canal Junction', lat: 13.01052, lon: 80.23642 },
-          { id: 'N7', label: 'East Feeder Node', lat: 13.01125, lon: 80.23688 },
-          { id: 'N8', label: 'NDRF Staging Hub', lat: 13.0098, lon: 80.2378 }
+          { id: 'N1', label: 'Medical Post Gate (Sim)', lat: 13.0094, lon: 80.2342 },
+          { id: 'N2', label: 'Kotturpuram High Ground (Sim)', lat: 13.0108, lon: 80.2343 },
+          { id: 'N3', label: 'Adyar Relief Camp (Sim)', lat: 13.0121, lon: 80.2345 },
+          { id: 'N4', label: 'North Canal Bypass (Sim)', lat: 13.0120, lon: 80.2358 },
+          { id: 'N5', label: 'Adyar Riverbank Dropoff (Sim)', lat: 13.01105, lon: 80.23592 },
+          { id: 'N6', label: 'Canal Underpass Junction (Sim)', lat: 13.01052, lon: 80.23642 },
+          { id: 'N7', label: 'Sardar Patel Feeder (Sim)', lat: 13.01125, lon: 80.23688 },
+          { id: 'N8', label: 'Chennai NDRF Hub (Sim)', lat: 13.0098, lon: 80.2378 }
         ],
         edges: [
           { from: 'N1', to: 'N2', status: 'clear' },
@@ -567,47 +568,267 @@
     ctx.restore();
   }
 
+  function hashString(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  /**
+   * Lightweight pixel-grid heuristic analyzer for uploaded images/video frames.
+   * Finds real high-edge structural areas, water-like areas, and contrasting accents
+   * inside the drawn media rectangle so each uploaded photo gets distinct boxes.
+   * NOTE: This is a deterministic visual heuristic, NOT deep-learning inference.
+   */
+  function analyzeMediaRegions(mediaEl, canvasW, canvasH) {
+    if (typeof document === 'undefined' || !mediaEl) return null;
+    try {
+      const aw = 96;
+      const ah = 54;
+      const off = document.createElement('canvas');
+      off.width = aw;
+      off.height = ah;
+      const ctx = off.getContext('2d');
+      if (!ctx) return null;
+
+      const srcW = mediaEl.naturalWidth || mediaEl.videoWidth || canvasW;
+      const srcH = mediaEl.naturalHeight || mediaEl.videoHeight || canvasH;
+      if (!srcW || !srcH) return null;
+
+      const scale = Math.min(aw / srcW, ah / srcH);
+      const dw = srcW * scale;
+      const dh = srcH * scale;
+      const dx = (aw - dw) / 2;
+      const dy = (ah - dh) / 2;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, aw, ah);
+      ctx.drawImage(mediaEl, dx, dy, dw, dh);
+
+      const data = ctx.getImageData(0, 0, aw, ah).data;
+      const cols = 12;
+      const rows = 7;
+      const cellW = aw / cols;
+      const cellH = ah / rows;
+      const cells = [];
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x0 = Math.floor(c * cellW);
+          const y0 = Math.floor(r * cellH);
+          const x1 = Math.min(aw - 1, Math.floor((c + 1) * cellW));
+          const y1 = Math.min(ah - 1, Math.floor((r + 1) * cellH));
+
+          // Skip letterbox border cells outside the actual media
+          const cx = (x0 + x1) / 2;
+          const cy = (y0 + y1) / 2;
+          if (cx < dx + 1 || cx > dx + dw - 1 || cy < dy + 1 || cy > dy + dh - 1) {
+            continue;
+          }
+
+          let edgeSum = 0;
+          let satSum = 0;
+          let waterCount = 0;
+          let warmCount = 0;
+          let count = 0;
+
+          for (let y = y0; y < y1; y++) {
+            for (let x = x0; x < x1; x++) {
+              const idx = (y * aw + x) * 4;
+              const R = data[idx];
+              const G = data[idx + 1];
+              const B = data[idx + 2];
+              const luma = 0.299 * R + 0.587 * G + 0.114 * B;
+
+              const idxR = (y * aw + Math.min(aw - 1, x + 1)) * 4;
+              const lumaR = 0.299 * data[idxR] + 0.587 * data[idxR + 1] + 0.114 * data[idxR + 2];
+              const idxD = (Math.min(ah - 1, y + 1) * aw + x) * 4;
+              const lumaD = 0.299 * data[idxD] + 0.587 * data[idxD + 1] + 0.114 * data[idxD + 2];
+
+              edgeSum += Math.abs(luma - lumaR) + Math.abs(luma - lumaD);
+              const maxC = Math.max(R, G, B);
+              const minC = Math.min(R, G, B);
+              const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+              satSum += sat;
+
+              if (B > R + 10 && B >= G - 6 && luma < 195) {
+                waterCount += 1;
+              }
+              if ((R > B + 28 && sat > 0.28) || (luma > 185 && sat > 0.2)) {
+                warmCount += 1;
+              }
+              count += 1;
+            }
+          }
+
+          if (count === 0) continue;
+          cells.push({
+            r,
+            c,
+            edge: edgeSum / count,
+            sat: satSum / count,
+            waterRatio: waterCount / count,
+            warmRatio: warmCount / count,
+            nx: x0 / aw,
+            ny: y0 / ah,
+            nw: (x1 - x0) / aw,
+            nh: (y1 - y0) / ah
+          });
+        }
+      }
+
+      if (cells.length === 0) return null;
+
+      // 1. Highest edge-energy region -> Building / Structural area (prefer upper/mid rows)
+      const structSorted = [...cells].sort((a, b) => b.edge - a.edge);
+      const structCell = structSorted[0];
+
+      // 2. Highest warm/salient foreground accent away from struct center -> Person
+      const personSorted = [...cells].sort((a, b) => {
+        const distA = Math.hypot(a.c - structCell.c, a.r - structCell.r);
+        const distB = Math.hypot(b.c - structCell.c, b.r - structCell.r);
+        const scoreA = a.warmRatio * 55 + a.edge * 0.45 + (a.r >= 2 ? 8 : 0) + (distA >= 2 ? 12 : 0);
+        const scoreB = b.warmRatio * 55 + b.edge * 0.45 + (b.r >= 2 ? 8 : 0) + (distB >= 2 ? 12 : 0);
+        return scoreB - scoreA;
+      });
+      const personCell = personSorted[0];
+
+      // 3. Water-rich region (Flooded Area) OR secondary road/vehicle cluster away from both
+      const waterCells = cells.filter((c) => c.waterRatio >= 0.35 && c.r >= 2);
+      const isFloodLikely = waterCells.length >= Math.max(3, Math.floor(cells.length * 0.1));
+      const thirdSorted = [...cells].sort((a, b) => {
+        const dA = Math.min(
+          Math.hypot(a.c - structCell.c, a.r - structCell.r),
+          Math.hypot(a.c - personCell.c, a.r - personCell.r)
+        );
+        const dB = Math.min(
+          Math.hypot(b.c - structCell.c, b.r - structCell.r),
+          Math.hypot(b.c - personCell.c, b.r - personCell.r)
+        );
+        const sA = (isFloodLikely ? a.waterRatio * 80 : a.edge * 0.7 + a.sat * 25) + (dA >= 2 ? 14 : 0);
+        const sB = (isFloodLikely ? b.waterRatio * 80 : b.edge * 0.7 + b.sat * 25) + (dB >= 2 ? 14 : 0);
+        return sB - sA;
+      });
+      const thirdCell = thirdSorted[0];
+
+      const clampBox = (x, y, w, h) => ({
+        x: Math.max(8, Math.min(canvasW - w - 8, Math.round(x))),
+        y: Math.max(8, Math.min(canvasH - h - 8, Math.round(y))),
+        w: Math.round(w),
+        h: Math.round(h)
+      });
+
+      return {
+        primaryBox: clampBox(
+          structCell.nx * canvasW - canvasW * 0.06,
+          structCell.ny * canvasH - canvasH * 0.05,
+          canvasW * 0.24,
+          canvasH * 0.27
+        ),
+        personBox: clampBox(
+          personCell.nx * canvasW,
+          personCell.ny * canvasH,
+          canvasW * 0.06,
+          canvasH * 0.13
+        ),
+        thirdBox: clampBox(
+          thirdCell.nx * canvasW - canvasW * 0.04,
+          thirdCell.ny * canvasH - canvasH * 0.03,
+          canvasW * (isFloodLikely ? 0.24 : 0.14),
+          canvasH * (isFloodLikely ? 0.2 : 0.12)
+        ),
+        thirdClass: isFloodLikely ? 'Flooded Area' : 'Vehicle',
+        thirdSeverity: isFloodLikely ? 'severe' : 'moderate'
+      };
+    } catch (_err) {
+      return null;
+    }
+  }
+
   /**
    * Generates deterministic heuristic preview detections for user-uploaded images/videos.
+   * Adapts bounding boxes to actual pixel regions when mediaEl is supplied (with a
+   * filename-seeded fallback), and binds to the active scenario's zone IDs.
    * Explicitly tagged as simulated demo detections (NOT real ML inference).
    */
-  function generateUploadedPreviewDetections(width, height, filename, isVideo) {
+  function generateUploadedPreviewDetections(width, height, filename, isVideo, mediaEl, zones) {
     const w = width || 960;
     const h = height || 540;
     const ts = new Date().toISOString();
+    const safeZones = Array.isArray(zones) && zones.length > 0 ? zones : [{ id: 'ZONE-A' }, { id: 'ZONE-B' }];
+    const primaryZoneId = safeZones[0].id;
+    const secondaryZoneId = (safeZones[1] || safeZones[0]).id;
+
+    const analyzed = analyzeMediaRegions(mediaEl, w, h);
+    const seed = hashString(String(filename || 'upload'));
+    const jitterA = ((seed % 19) - 9) / 100;
+    const jitterB = (((seed >> 5) % 19) - 9) / 100;
+
+    const box1 = analyzed
+      ? analyzed.primaryBox
+      : {
+          x: Math.round(w * (0.18 + jitterA * 0.5)),
+          y: Math.round(h * (0.22 + jitterB * 0.4)),
+          w: Math.round(w * 0.22),
+          h: Math.round(h * 0.26)
+        };
+    const box2 = analyzed
+      ? analyzed.personBox
+      : {
+          x: Math.round(w * (0.46 - jitterB * 0.6)),
+          y: Math.round(h * (0.45 + jitterA * 0.5)),
+          w: Math.round(w * 0.06),
+          h: Math.round(h * 0.12)
+        };
+    const box3 = analyzed
+      ? analyzed.thirdBox
+      : {
+          x: Math.round(w * (0.62 + jitterB * 0.5)),
+          y: Math.round(h * (0.56 - jitterA * 0.4)),
+          w: Math.round(w * 0.14),
+          h: Math.round(h * 0.12)
+        };
+
+    const modeTag = analyzed
+      ? 'Simulated pixel-region heuristic preview'
+      : 'Simulated placeholder preview';
+
     return [
       {
         id: 'SIM-U01',
         objectClass: 'Building',
         severity: 'severe',
         confidence: 0.81,
-        bbox: { x: Math.round(w * 0.16), y: Math.round(h * 0.24), w: Math.round(w * 0.22), h: Math.round(h * 0.26) },
+        bbox: box1,
         drift: { dx: 4, dy: 2 },
         timestamp: ts,
-        zoneId: 'ZONE-A',
-        note: `Simulated demo overlay on "${filename}" (${isVideo ? 'video' : 'image'}) — not real ML inference`
+        zoneId: primaryZoneId,
+        note: `${modeTag} on "${filename}" (${isVideo ? 'video' : 'image'}) — high-edge structural region (not real ML inference)`
       },
       {
         id: 'SIM-U02',
         objectClass: 'Person',
         severity: 'critical',
         confidence: 0.78,
-        bbox: { x: Math.round(w * 0.44), y: Math.round(h * 0.46), w: Math.round(w * 0.05), h: Math.round(h * 0.11) },
+        bbox: box2,
         drift: { dx: 6, dy: -2 },
         timestamp: ts,
-        zoneId: 'ZONE-A',
-        note: 'Simulated demo overlay — placeholder bounding box for workflow demonstration'
+        zoneId: primaryZoneId,
+        note: `${modeTag} — contrasting foreground region (not real ML inference)`
       },
       {
         id: 'SIM-U03',
-        objectClass: 'Vehicle',
-        severity: 'moderate',
+        objectClass: analyzed ? analyzed.thirdClass : 'Vehicle',
+        severity: analyzed ? analyzed.thirdSeverity : 'moderate',
         confidence: 0.75,
-        bbox: { x: Math.round(w * 0.62), y: Math.round(h * 0.58), w: Math.round(w * 0.12), h: Math.round(h * 0.11) },
+        bbox: box3,
         drift: { dx: -5, dy: 2 },
         timestamp: ts,
-        zoneId: 'ZONE-B',
-        note: 'Simulated demo overlay — placeholder bounding box for workflow demonstration'
+        zoneId: secondaryZoneId,
+        note: `${modeTag} — secondary surface/object region (not real ML inference)`
       }
     ];
   }

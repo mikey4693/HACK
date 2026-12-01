@@ -1,10 +1,10 @@
-# AEGIS-AI: Agentic AI-Powered Disaster Assessment & Emergency Response Prototype
+# AEGIS-AI: Chennai Urban Flood Assessment & Agentic Response Prototype
 
-Built for **PromptWars × TechSpark** (*Agentic AI-Powered Disaster Assessment and Emergency Response System*).
+Built for **PromptWars × TechSpark** (*Agentic AI-Powered Disaster Assessment and Emergency Response System*), focused on a **simulated Chennai urban flood response demo area** (Adyar Riverbank & Kotturpuram Corridor, ~13.0108° N, 80.2362° E).
 
 ## Honest Scope & Simulation Notice
 This browser prototype implements a complete end-to-end decision-support workflow with **zero external runtime dependencies** and **zero client-side secrets**:
-- **Simulated / Placeholder Vision Outputs:** Object detections (`Person`, `Vehicle`, `Building`, `Flooded Area`, `Road Blockage`), pre/post baseline views, and SAR overlays in the demo are **clearly labelled simulated outputs**. No live deep-learning neural network runs inside the browser.
+- **Simulated / Placeholder Vision & Location Scenarios:** Sample Chennai locations (Adyar Riverbank, Kotturpuram Canal Underpass, Sardar Patel Feeder Road, relief camps, and NDRF hubs), object detections (`Person`, `Vehicle`, `Building`, `Flooded Area`, `Road Blockage`), pre/post baseline views, SAR overlays, and response recommendations are **clearly labelled simulated demo data**—not verified real-world disaster feeds or live neural-network inference.
 - **Live Mathematical & Algorithmic Logic:** Pinhole + orientation ground georeferencing, Haversine Mean Positional Error (MPE) evaluation against the **10 m target**, Dijkstra accessible-road routing avoiding flooded/blocked edges, deterministic 5-agent urgency scoring, and RFC-4180 CSV / RFC-7946 GeoJSON exports execute genuinely in code.
 - **Unverified Custom Uploads:** When you upload your own image or video, preview boxes are explicitly marked as simulated placeholders and coordinates are marked unverified unless external ground-truth telemetry is supplied.
 

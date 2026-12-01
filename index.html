@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AEGIS-AI | Agentic Disaster Assessment &amp; Response Prototype</title>
+  <title>AEGIS-AI | Chennai Urban Flood Assessment &amp; Response Prototype</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -12,8 +12,8 @@
   <header class="app-header">
     <div class="header-inner">
       <div>
-        <h1 class="brand-title">AEGIS-AI: Agentic Disaster Assessment &amp; Response System</h1>
-        <p class="brand-sub">PromptWars &times; TechSpark Prototype &bull; Multimodal UAV/Satellite Triage, Georeferencing &amp; Explainable Dispatch</p>
+        <h1 class="brand-title">AEGIS-AI: Chennai Urban Flood Assessment &amp; Agentic Response</h1>
+        <p class="brand-sub">PromptWars &times; TechSpark Prototype &bull; Primary Demo Area: Adyar&ndash;Kotturpuram Flood Corridor, Chennai (Simulated)</p>
       </div>
       <nav class="header-actions" aria-label="Primary actions and exports">
         <a class="btn btn-sm" href="tests.html">Run Automated Tests</a>
@@ -24,12 +24,11 @@
     </div>
 
     <div class="sim-banner" role="note">
-      <strong>Simulation &amp; Accuracy Notice:</strong>
+      <strong>Simulated Demo &amp; Accuracy Notice:</strong>
       <span>
-        Detections, SAR/pre-event visuals, and sample scenarios in this browser prototype are
-        <strong>simulated demo outputs</strong> (no live deep-learning model runs in-browser).
-        Georeferencing math, Dijkstra accessible routing, and CSV/GeoJSON exports run live in code;
-        custom uploads without verified GNSS/camera calibration are labelled as unverified estimates.
+        All sample Chennai locations, detections, SAR/pre-event visuals, and dispatch recommendations in this prototype are
+        <strong>simulated demo data</strong>—they are not verified real-world disaster feeds or live neural-network inference.
+        Pinhole georeferencing math, Dijkstra accessible routing, and CSV/GeoJSON exports run live in code; custom uploads without verified GNSS/calibration are labelled unverified.
       </span>
     </div>
   </header>
@@ -44,11 +43,11 @@
 
       <div class="controls-grid">
         <div class="field">
-          <label for="scenario-select">Built-in Disaster Demo Scenario</label>
+          <label for="scenario-select">Demo Scenario (Focused on Chennai Urban Flood)</label>
           <select id="scenario-select">
-            <option value="flood_chennai">Urban Flood &amp; Stranded Commuters (Flood)</option>
-            <option value="cyclone_coast">Cyclone Windfall &amp; Power Corridor (Cyclone)</option>
-            <option value="quake_urban">Seismic Structural Triage (Earthquake)</option>
+            <option value="flood_chennai">Primary: Chennai Urban Flood — Adyar&ndash;Kotturpuram (Simulated)</option>
+            <option value="cyclone_coast">Secondary Demo: Coastal Cyclone Windfall (Simulated)</option>
+            <option value="quake_urban">Secondary Demo: Urban Seismic Triage (Simulated)</option>
           </select>
         </div>
 
@@ -63,8 +62,12 @@
         </div>
       </div>
 
+      <p id="scenario-focus-note" class="kpi-sub" style="margin-top:0.65rem;">
+        Simulated Chennai Demo Area: Adyar Riverbank &amp; Kotturpuram Corridor (~13.0108&deg; N, 80.2362&deg; E)
+      </p>
+
       <div id="status-banner" class="status-box" role="status" aria-live="polite">
-        Loaded simulated disaster scenario. Ready to inspect detections, georeferencing, and response plan.
+        Loaded simulated Chennai urban flood scenario. Ready to inspect detections, georeferencing, and response plan.
       </div>
     </section>
 
