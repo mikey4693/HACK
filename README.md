@@ -8,6 +8,16 @@ This browser prototype implements a complete end-to-end decision-support workflo
 - **Live Mathematical & Algorithmic Logic:** Pinhole + orientation ground georeferencing, Haversine Mean Positional Error (MPE) evaluation against the **10 m target**, Dijkstra accessible-road routing avoiding flooded/blocked edges, deterministic 5-agent urgency scoring, and RFC-4180 CSV / RFC-7946 GeoJSON exports execute genuinely in code.
 - **Unverified Custom Uploads:** When you upload your own image or video, preview boxes are explicitly marked as simulated placeholders and coordinates are marked unverified unless external ground-truth telemetry is supplied.
 
+## Problem-to-Response Alignment
+For the Chennai urban-flood use case, the prototype demonstrates a single response workflow:
+- **Assess:** accept UAV-style imagery or a user upload, validate the file, and present detections (simulated for demo scenarios and custom uploads).
+- **Locate:** convert image coordinates to map coordinates when telemetry/calibration is available; otherwise mark custom-upload locations unverified.
+- **Prioritize:** combine hazard severity, people detected, population exposure, and route accessibility into an explainable zone urgency score.
+- **Respond:** find passable routes and show resource-allocation recommendations for review by a human responder.
+- **Report:** export assessment records as CSV or GeoJSON for downstream use.
+
+This is decision support for a demonstration, not a live emergency dispatch system. Responders must verify locations, detections, and recommendations before operational use.
+
 ## Features Mapped to the Problem Statement
 1. **Multimodal Data Intake & Security Validation (`js/validation.js`):**
    - Built-in Flood, Cyclone, and Earthquake demo scenarios plus image/video upload (`PNG`, `JPG`, `WebP`, `MP4`, `WebM`, `MOV`, max 50 MB).

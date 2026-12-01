@@ -83,6 +83,7 @@
     }
   }
 
+  // Coordinate the existing assessment stages and keep the UI state in sync.
   function runAssessmentPipeline() {
     const result = Agents.runAgentPipeline({
       scenarioName: state.scenario.name,

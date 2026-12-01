@@ -34,10 +34,19 @@
    * @param {object} routeResult
    * @returns {{score: number, level: 'Critical'|'High'|'Moderate'|'Low', factors: Array<{label: string, points: number, detail: string}>}}
    */
+  // Explainable priority score used by the response-prioritisation agent.
   function scoreZoneUrgency(zone, detections, routeResult) {
     const factors = [];
 
-    const peopleCount = detections.filter((d) => d.objectClass === 'Person').length;
+    // Aggregate person count and peak severity in one pass to avoid temporary arrays.
+    let peopleCount = 0;
+    let maxSev = -Infinity;
+    for (const detection of detections) {
+      if (detection.objectClass === 'Person') peopleCount += 1;
+      const severityScore = SEVERITY_WEIGHTS[detection.severity] || 10;
+      if (severityScore > maxSev) maxSev = severityScore;
+    }
+
     const lifePoints = Math.min(35, peopleCount * 15);
     if (lifePoints > 0) {
       factors.push({
@@ -47,8 +56,10 @@
       });
     }
 
-    const sevScores = detections.map((d) => SEVERITY_WEIGHTS[d.severity] || 10);
-    const maxSev = sevScores.length ? Math.max(...sevScores) : SEVERITY_WEIGHTS[zone.baseSeverity] || 15;
+    // Preserve the zone-level fallback when there are no detections.
+    if (detections.length === 0) {
+      maxSev = SEVERITY_WEIGHTS[zone.baseSeverity] || 15;
+    }
     const damagePoints = Math.min(30, Math.round(maxSev * 0.78));
     factors.push({
       label: 'Structural / Hazard Severity',
